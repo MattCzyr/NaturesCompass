@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 public class BiomeSearchList extends ObjectSelectionList<BiomeSearchEntry> {
@@ -33,12 +32,12 @@ public class BiomeSearchList extends ObjectSelectionList<BiomeSearchEntry> {
 	}
 
 	@Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         enableScissor(guiGraphics);
         extractListBackground(guiGraphics);
-        extractListItems(guiGraphics, mouseX, mouseY, partialTicks);
+        extractListItems(guiGraphics);
         guiGraphics.disableScissor();
-        extractScrollbar(guiGraphics, mouseX, mouseY);
+        extractScrollbar(guiGraphics);
     }
 
 	@Override
@@ -58,12 +57,12 @@ public class BiomeSearchList extends ObjectSelectionList<BiomeSearchEntry> {
 	}
 
 	@Override
-	protected void extractScrollbar(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	protected void extractScrollbar(GuiGraphicsExtractor guiGraphics) {
 		if (scrollable()) {
 			int left = scrollBarX();
 			int right = left + 6;
 			int height = (int) ((float) ((getBottom() - getY()) * (getBottom() - getY())) / (float) contentHeight());
-			height = Mth.clamp(height, 32, getBottom() - getY() - 8);
+			height = Math.clamp(height, 32, getBottom() - getY() - 8);
 			int top = (int) scrollAmount() * (getBottom() - getY() - height) / maxScrollAmount() + getY();
 			if (top < getY()) {
 				top = getY();

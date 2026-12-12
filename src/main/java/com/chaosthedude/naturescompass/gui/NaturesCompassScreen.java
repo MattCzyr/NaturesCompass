@@ -72,15 +72,15 @@ public class NaturesCompassScreen extends Screen {
 
 		// Check if the sync packet has been received
 		if (NaturesCompass.synced) {
-			teleportButton.visible = NaturesCompass.canTeleport;
+			teleportButton.setVisible(NaturesCompass.canTeleport);
 			removeWidget(selectionList);
 			allowedBiomes = new ArrayList<Identifier>(NaturesCompass.allowedBiomes);
 			biomesMatchingSearch = new ArrayList<Identifier>(allowedBiomes);
             selectionList = addRenderableWidget(new BiomeSearchList(this, minecraft, player, foundBiomeId, 130, 40, width - 140, height - 50, 50));
 
-			teleportButton.visible = NaturesCompass.canTeleport;
-			searchForNextButton.visible = NaturesCompass.maxNextSearches > 0;
-			if (searchForNextButton.visible) {
+			teleportButton.setVisible(NaturesCompass.canTeleport);
+			searchForNextButton.setVisible(NaturesCompass.maxNextSearches > 0);
+			if (searchForNextButton.isVisible()) {
 				sortByButton.setPosition(10, 100);
 			} else {
 				sortByButton.setPosition(10, 65);
@@ -91,8 +91,8 @@ public class NaturesCompassScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 		guiGraphics.centeredText(font, I18n.get("string.naturescompass.selectBiome"), 65, 15, 0xffffffff);
 	}
 
@@ -175,7 +175,7 @@ public class NaturesCompassScreen extends Screen {
 		searchForNextButton = addRenderableWidget(new TransparentButton(10, 65, 110, 20, Component.translatable("string.naturescompass.searchForNext"), (onPress) -> {
 			searchForNextBiome();
 		}));
-		searchForNextButton.visible = NaturesCompass.maxNextSearches > 0;
+		searchForNextButton.setVisible(NaturesCompass.maxNextSearches > 0);
 		searchForNextButton.active = false;
 
 		sortByButton = addRenderableWidget(new TransparentButton(10, 100, 110, 20, Component.literal(I18n.get("string.naturescompass.sortBy") + ": " + sortingCategory.getLocalizedName()), (onPress) -> {
@@ -183,14 +183,14 @@ public class NaturesCompassScreen extends Screen {
 			sortByButton.setMessage(Component.literal(I18n.get("string.naturescompass.sortBy") + ": " + sortingCategory.getLocalizedName()));
 			selectionList.refreshList(true);
 		}));
-		if (!searchForNextButton.visible) {
+		if (!searchForNextButton.isVisible()) {
 			sortByButton.setPosition(10, 65);
 		}
 
 		teleportButton = addRenderableWidget(new TransparentButton(width - 120, 10, 110, 20, Component.translatable("string.naturescompass.teleport"), (onPress) -> {
 			teleport();
 		}));
-		teleportButton.visible = NaturesCompass.canTeleport;
+		teleportButton.setVisible(NaturesCompass.canTeleport);
 		teleportButton.active = false;
 
 		cancelButton = addRenderableWidget(new TransparentButton(10, height - 30, 110, 20, Component.translatable("gui.cancel"), (onPress) -> {

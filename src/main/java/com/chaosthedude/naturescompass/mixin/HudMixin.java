@@ -19,7 +19,6 @@ import com.chaosthedude.naturescompass.util.RenderUtils;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.resources.language.I18n;
@@ -35,8 +34,8 @@ public class HudMixin {
 	@Final
 	private Minecraft minecraft;
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At(value = "TAIL"))
-	private void renderCompassInfo(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo info) {
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "TAIL"))
+	private void renderCompassInfo(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
 		if (minecraft.player != null && minecraft.level != null && !minecraft.gui.hud.isHidden() && !minecraft.debugEntries.isOverlayVisible() && (minecraft.gui.screen() == null || (NaturesCompassConfig.displayWithChatOpen && minecraft.gui.screen() instanceof ChatScreen))) {
 			final Player player = minecraft.player;
 			final ItemStack stack = ItemUtils.getHeldNatureCompass(player);

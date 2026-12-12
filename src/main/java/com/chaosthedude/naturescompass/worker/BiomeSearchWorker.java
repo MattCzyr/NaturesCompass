@@ -3,7 +3,7 @@ package com.chaosthedude.naturescompass.worker;
 import java.util.List;
 import java.util.Optional;
 
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import org.apache.commons.lang3.RandomStringUtils;
 
 import com.chaosthedude.naturescompass.NaturesCompass;
@@ -29,7 +29,7 @@ public class BiomeSearchWorker implements WorldWorkerManager.IWorker {
 	private final int maxSamples;
 	private final int maxRadius;
 	private ServerLevel level;
-	private BiomeResolver biomeResolver;
+	private NoiseBiomeResolver biomeResolver;
 	private Identifier biomeId;
 	private BlockPos startPos;
 	private int samples;
