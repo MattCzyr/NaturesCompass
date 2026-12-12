@@ -22,7 +22,7 @@ public class TransparentEditBox extends EditBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (isVisible()) {
             int fillColor = RenderUtils.getBackgroundColor(isActive(), false);
             guiGraphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), fillColor);
@@ -30,7 +30,7 @@ public class TransparentEditBox extends EditBox {
 
         // Disable bordered to skip rendering the default background
         bordered = false;
-        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractWidgetRenderState(guiGraphics);
         bordered = true;
     }
 
