@@ -42,7 +42,7 @@ public class BiomeUtils {
 	}
 
 	public static Optional<ResourceLocation> getKeyForBiome(Level level, Biome biome) {
-		return getBiomeRegistry(level).isPresent() ? Optional.of(getBiomeRegistry(level).get().getKey(biome)) : Optional.empty();
+		return getBiomeRegistry(level).isPresent() ? Optional.ofNullable(getBiomeRegistry(level).get().getKey(biome)) : Optional.empty();
 	}
 
 	public static Optional<Biome> getBiomeForKey(Level level, ResourceLocation key) {
