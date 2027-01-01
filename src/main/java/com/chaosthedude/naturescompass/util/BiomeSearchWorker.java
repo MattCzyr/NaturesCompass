@@ -11,7 +11,9 @@ import com.chaosthedude.naturescompass.items.NaturesCompassItem;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -109,8 +111,7 @@ public class BiomeSearchWorker implements WorldWorkerManager.IWorker {
 
 			for (int y : yValues) {
 				int sampleY = QuartPos.fromBlock(y);
-				final Biome biomeAtPos = level.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(sampleX, sampleY, sampleZ, level.getChunkSource().randomState().sampler()).value();
-				final Optional<ResourceLocation> optionalBiomeAtPosKey = BiomeUtils.getKeyForBiome(level, biomeAtPos);
+				final Optional<ResourceLocation> optionalBiomeAtPosKey = getNoiseBiomeKey(sampleX, sampleY, sampleZ);
 				if (optionalBiomeAtPosKey.isPresent() && optionalBiomeAtPosKey.get().equals(biomeKey)) {
 					if (prevPos.isEmpty()) {
 						prevPos.add(new BlockPos(x, y, z));
@@ -185,8 +186,7 @@ public class BiomeSearchWorker implements WorldWorkerManager.IWorker {
 		boolean foundMatchingBiome = false;
 		for (int y : yValues) {
 			int checkSampleY = QuartPos.fromBlock(y);
-			final Biome biomeAtCheck = level.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(checkSampleX, checkSampleY, checkSampleZ, level.getChunkSource().randomState().sampler()).value();
-			final Optional<ResourceLocation> checkBiomeKey = BiomeUtils.getKeyForBiome(level, biomeAtCheck);
+			final Optional<ResourceLocation> checkBiomeKey = getNoiseBiomeKey(checkSampleX, checkSampleY, checkSampleZ);
 			if (checkBiomeKey.isPresent() && checkBiomeKey.get().equals(biomeKey)) {
 				foundMatchingBiome = true;
 				break;
@@ -261,6 +261,18 @@ public class BiomeSearchWorker implements WorldWorkerManager.IWorker {
 	public void stop() {
 		NaturesCompass.LOGGER.info("BiomeSearchWorker " + id + ": Search stopped: " + getRadius() + " radius, " + samples + " samples");
 		finished = true;
+	}
+
+	private Optional<ResourceLocation> getNoiseBiomeKey(int sampleX, int sampleY, int sampleZ) {
+		final Holder<Biome> biomeHolder = level.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(sampleX, sampleY, sampleZ, level.getChunkSource().randomState().sampler());
+		if (biomeHolder == null) {
+			return Optional.empty();
+		}
+		final Optional<ResourceLocation> keyFromHolder = biomeHolder.unwrapKey().map(ResourceKey::location);
+		if (keyFromHolder.isPresent()) {
+			return keyFromHolder;
+		}
+		return biomeHolder.isBound() ? BiomeUtils.getKeyForBiome(level, biomeHolder.value()) : Optional.empty();
 	}
 
 	private int getRadius() {

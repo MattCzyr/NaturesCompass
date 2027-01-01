@@ -42,7 +42,10 @@ public class BiomeUtils {
 	}
 
 	public static Optional<ResourceLocation> getKeyForBiome(Level level, Biome biome) {
-		return getBiomeRegistry(level).isPresent() ? Optional.of(getBiomeRegistry(level).get().getKey(biome)) : Optional.empty();
+		if (biome == null) {
+			return Optional.empty();
+		}
+		return getBiomeRegistry(level).flatMap(registry -> registry.getResourceKey(biome)).map(ResourceKey::location);
 	}
 
 	public static Optional<Biome> getBiomeForKey(Level level, ResourceLocation key) {
@@ -117,12 +120,17 @@ public class BiomeUtils {
 
 	public static List<ResourceLocation> getGeneratingDimensionKeys(ServerLevel serverLevel, Biome biome) {
 		final List<ResourceLocation> dimensions = new ArrayList<ResourceLocation>();
-		final Registry<Biome> biomeRegistry = getBiomeRegistry(serverLevel).get();
-		for (ServerLevel level : serverLevel.getServer().getAllLevels()) {
-			Set<Holder<Biome>> biomeSet = level.getChunkSource().getGenerator().getBiomeSource().possibleBiomes();
-			Holder<Biome> biomeHolder = biomeRegistry.getHolder(biomeRegistry.getResourceKey(biome).get()).get();
-			if (biomeSet.contains(biomeHolder)) {
-				dimensions.add(level.dimension().location());
+		if (biome != null && getBiomeRegistry(serverLevel).isPresent()) {
+			final Registry<Biome> biomeRegistry = getBiomeRegistry(serverLevel).get();
+			final Optional<Holder.Reference<Biome>> optionalBiomeHolder = biomeRegistry.getResourceKey(biome).flatMap(biomeRegistry::getHolder);
+			if (optionalBiomeHolder.isPresent()) {
+				final Holder<Biome> biomeHolder = optionalBiomeHolder.get();
+				for (ServerLevel level : serverLevel.getServer().getAllLevels()) {
+					Set<Holder<Biome>> biomeSet = level.getChunkSource().getGenerator().getBiomeSource().possibleBiomes();
+					if (biomeSet.contains(biomeHolder)) {
+						dimensions.add(level.dimension().location());
+					}
+				}
 			}
 		}
 		return dimensions;
